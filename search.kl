@@ -339,7 +339,7 @@ offset.z=mess_pos.z-ref_pos.z
 
 offset_real=SQRT(offset.x*offset.x+offset.y*offset.y+offset.z*offset.z)
 
-IF (-offset_real<=-range) AND (offset_real>=range) THEN
+IF  offset_real>=range THEN
 	out_of=TRUE	
 ENDIF	
 
@@ -470,7 +470,8 @@ FOR count=0 TO 2 DO
 	PURGE CONDITION[condition_num+count]
 ENDFOR
 DISCONNECT TIMER timer_touch
-timer_touch=0	
+timer_touch=0
+DOUT[contact_do]=OFF	
 END stop_all_cond
 -------------------------------------------------------------------- 
 --teach
@@ -648,18 +649,14 @@ REPEAT
 		IF ( teach_touch='Teach false') AND(srch_ok=TRUE)  AND (calibrate=FALSE) AND (out_of=TRUE) THEN
 			stop_all_cond
 			get_err_mess(' - out of range!')
-			PULSE DOUT[error_do] FOR ERROR_DO_PULSE
-			WAIT FOR DOUT[error_do]=OFF
 			teach(TRUE,'diap',diap)	
 		ENDIF	
 	
-		IF ( teach_touch='Teach false') AND (srch_ok=FALSE) AND (calibrate=FALSE) AND (out_of=FALSE) THEN
+		IF ( teach_touch='Teach false') AND (srch_ok=FALSE) AND (out_of=FALSE) THEN
 			stop_all_cond
 			movel(strt_pos,FALSE)
 			srch_ok=FALSE
 			get_err_mess(' - part not found!')	
-			PULSE DOUT[error_do] FOR ERROR_DO_PULSE
-			WAIT FOR DOUT[error_do]=OFF
 			teach(TRUE,'elnf',elnf)	
 			IF skip=TRUE THEN	
 				corr_file_rw(TRUE,TRUE)		
@@ -671,9 +668,7 @@ REPEAT
 	ELSE	
 		srch_ok=FALSE
 		stop_all_cond
-		get_err_mess(' - metall contact!')	
-		PULSE DOUT[error_do] FOR ERROR_DO_PULSE
-		WAIT FOR DOUT[error_do]=OFF
+		get_err_mess(' - metall contact!')
 		teach(TRUE,'cnwm',cnwm)
 		corr_file_rw(TRUE,TRUE)	
 		corr_file_rw(FALSE,TRUE)
