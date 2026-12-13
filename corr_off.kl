@@ -4,6 +4,7 @@ PROGRAM corr_off
 %NOPAUSE=ERROR+COMMAND+TPENABLE
 %NOABORT=ERROR+COMMAND+TPENABLE
 VAR
+orig_base:XYZWPR
 status:INTEGER
 start_base_num FROM search:INTEGER
 log_enb FROM search:BOOLEAN
@@ -42,18 +43,32 @@ BEGIN
 
 check_param
 
+IF start_base_num < 1 THEN
+	message('Invalid start_base_num!')
+	ABORT
+ENDIF
+
 $UTOOL=$MNUTOOL[1,$MNUTOOLNUM[1]]
 $UFRAME=$MNUFRAME[1,$MNUFRAMENUM[1]]
 
-base_check(GET_POS_REG(start_base_num-1+$MNUFRAMENUM[1],status),FALSE)
+orig_base=GET_POS_REG(start_base_num-1+$MNUFRAMENUM[1],status)
 
-$MNUFRAME[1,$MNUFRAMENUM[1]]=GET_POS_REG(start_base_num-1+$MNUFRAMENUM[1],status)
-
-IF log_enb THEN
-	message('Correction off.')
-	write_log('Correction off.')
+IF UNINIT(orig_base) THEN
+	base_check(orig_base,FALSE)
+	IF log_enb THEN
+		message('Correction was not active.')
+		write_log('Correction was not active.')
+	ELSE
+		WRITE(CHR(cc_home) + CHR(cc_clear_win))
+	ENDIF
 ELSE
-	WRITE(CHR(cc_home) + CHR(cc_clear_win))	
+	$MNUFRAME[1,$MNUFRAMENUM[1]]=orig_base
+	IF log_enb THEN
+		message('Correction off.')
+		write_log('Correction off.')
+	ELSE
+		WRITE(CHR(cc_home) + CHR(cc_clear_win))	
+	ENDIF
 ENDIF
 
 END corr_off

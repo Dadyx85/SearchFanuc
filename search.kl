@@ -638,6 +638,9 @@ IF teach_touch='Teach true'THEN
 ENDIF
 
 REPEAT
+	out_of=FALSE
+	skip=FALSE
+
 	IF  DIN[contact_di]=OFF THEN
 		IF teach_touch='Teach false' THEN
 			corr_file_rw(TRUE,FALSE)
@@ -670,8 +673,12 @@ REPEAT
 		stop_all_cond
 		get_err_mess(' - metall contact!')
 		teach(TRUE,'cnwm',cnwm)
-		corr_file_rw(TRUE,TRUE)	
-		corr_file_rw(FALSE,TRUE)
+		IF skip=TRUE THEN
+			corr_file_rw(TRUE,TRUE)
+			corr_file_rw(FALSE,TRUE)
+			end_search
+			RETURN
+		ENDIF
 	ENDIF
 UNTIL skip OR srch_ok
 

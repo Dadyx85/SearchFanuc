@@ -144,21 +144,18 @@ VAR
 real_v:REAL
 int_v:INTEGER
 temp_base,corr_in_base:POSITION
-corr_name:STRING[20]
+corr_name:STRING[40]
 BEGIN
 
 GET_TPE_PRM(num,3,int_v,real_v,corr_name, status)
 	
-IF status=0 THEN
+IF (status=0) AND (NOT UNINIT(corr_name)) AND (corr_name<>'') THEN
 	corr_file_r(corr_name)	
-	temp_base=$MNUFRAME[1,$MNUFRAMENUM[1]]
-	corr_in_base=POS(offset.x,offset.y,offset.z,0,0,0,temp_base.config_data)
-	new_base=temp_base:corr_in_base
-	$MNUFRAME[1,$MNUFRAMENUM[1]]=new_base
-ENDIF
-
-IF (NOT UNINIT(corr_name)) AND (corr_name<>'') THEN
-	IF srch_ok THEN	
+	IF srch_ok THEN
+		temp_base=$MNUFRAME[1,$MNUFRAMENUM[1]]
+		corr_in_base=POS(offset.x,offset.y,offset.z,0,0,0,temp_base.config_data)
+		new_base=temp_base:corr_in_base
+		$MNUFRAME[1,$MNUFRAMENUM[1]]=new_base
 		get_mess('Correction ',corr_name,' applied.')
 	ELSE	
 		get_mess('Search ',corr_name,' was skipped.')
@@ -200,6 +197,11 @@ END base_check
 BEGIN
 
 check_param
+
+IF start_base_num < 1 THEN
+	message0('Invalid start_base_num!')
+	ABORT
+ENDIF
 
 $UTOOL=$MNUTOOL[1,$MNUTOOLNUM[1]]
 $UFRAME=$MNUFRAME[1,$MNUFRAMENUM[1]]
