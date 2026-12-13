@@ -278,14 +278,21 @@ IF srch=TRUE THEN
 	srch_dir.y=tmp_pos_srch.y-tmp_pos_strt.y
 	srch_dir.z=tmp_pos_srch.z-tmp_pos_strt.z
 	len_vec=SQRT(srch_dir.x*srch_dir.x+srch_dir.y*srch_dir.y+srch_dir.z*srch_dir.z)
-	cos_a=srch_dir.x/len_vec
-	cos_b=srch_dir.y/len_vec
-	cos_c=srch_dir.z/len_vec
-	src_dist.x=dist*cos_a
-	src_dist.y=dist*cos_b
-	src_dist.z=dist*cos_c
-	MOVE RELATIVE src_dist		
+	IF len_vec > 0.001 THEN
+		cos_a=srch_dir.x/len_vec
+		cos_b=srch_dir.y/len_vec
+		cos_c=srch_dir.z/len_vec
+		src_dist.x=dist*cos_a
+		src_dist.y=dist*cos_b
+		src_dist.z=dist*cos_c
+		MOVE RELATIVE src_dist
+	ELSE
+		message1('Correction ',corr_name,' zero vector!')
+		PAUSE
+	ENDIF
 ENDIF
+
+$SPEED=old_vel
 
 END movel
 ---------------------------------------------------------------------
@@ -632,7 +639,6 @@ IF teach_touch='Teach true'THEN
 			WRITE(CHR(cc_home)+CHR(cc_clear_win))	
 		ENDIF
 	ENDIF
-	STOP
 	end_search
 	RETURN
 ENDIF
