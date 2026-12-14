@@ -150,16 +150,15 @@ CNV_STR_REAL(dt[7], offset.x)
 CNV_STR_REAL(dt[8], offset.y)
 CNV_STR_REAL(dt[9], offset.z)
 
-IF dt[10]=' TRUE' THEN
+IF (dt[10]=' TRUE') OR (dt[10]='TRUE') THEN
 	calibrate=TRUE
-ENDIF
-IF dt[10]=' FALSE' THEN
+ELSE
 	calibrate=FALSE
-ENDIF	
-IF dt[11]=' TRUE' THEN
-	srch_ok=TRUE
 ENDIF
-IF dt[11]=' FALSE' THEN
+
+IF (dt[11]=' TRUE') OR (dt[11]='TRUE') THEN
+	srch_ok=TRUE
+ELSE
 	srch_ok=FALSE
 ENDIF
 
